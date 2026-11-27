@@ -1,0 +1,22 @@
+# Caddy is the public face of the server: it obtains and renews a free HTTPS certificate (Let's Encrypt) for
+# DOMAIN automatically, redirects HTTP to HTTPS, and passes everything to the frontend container (nginx),
+# which serves the app and forwards /api and /ws to the backend. WebSockets work without extra settings.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Tell browsers to use HTTPS only for this site for a year.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Caddy sets X-Forwarded-For itself and drops any value a client sent, so the backend's rate limiting
+	# sees the real client address rather than a forged one.
+	reverse_proxy frontend:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

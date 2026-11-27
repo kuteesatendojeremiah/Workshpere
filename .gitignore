@@ -42,3 +42,7 @@ frontend/playwright-report/
 
 # Prometheus scrape token (a secret)
 infra/observability/metrics-token
+
+# The production template is documentation (no real values); the real .env.production stays ignored.
+!.env.production.example
+!deploy/.env.production.example

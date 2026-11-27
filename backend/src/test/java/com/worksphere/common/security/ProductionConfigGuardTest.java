@@ -10,7 +10,7 @@ class ProductionConfigGuardTest {
     private static final String STRONG = "k3Jx9Qm2Wz7Lp5Vn8Tc1Rb6Yd4Fh0Gs3Aa";
 
     private ProductionConfigGuard guard(String jwt, String webhook, String metrics, String db, String storage, boolean seed) {
-        return new ProductionConfigGuard(jwt, webhook, metrics, db, storage, seed);
+        return new ProductionConfigGuard(jwt, webhook, metrics, db, storage, seed, true);
     }
 
     private ProductionConfigGuard strongConfiguration() {
@@ -25,15 +25,16 @@ class ProductionConfigGuardTest {
 
     @Test
     void theDevelopmentDefaultsAreRefused() {
-        ProductionConfigGuard guard = guard(
+        ProductionConfigGuard guard = new ProductionConfigGuard(
                 "local-development-only-secret-key-never-use-this-in-prod",
                 "local-development-only-webhook-secret",
                 "",
                 "worksphere",
                 "worksphere-secret",
-                true);
+                true,
+                false);
 
-        assertThat(guard.problems()).hasSize(6);
+        assertThat(guard.problems()).hasSize(7);
         assertThatThrownBy(guard::failFastOnUnsafeConfiguration)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("JWT_SECRET")
@@ -41,7 +42,8 @@ class ProductionConfigGuardTest {
                 .hasMessageContaining("METRICS_TOKEN")
                 .hasMessageContaining("DB_PASSWORD")
                 .hasMessageContaining("STORAGE_SECRET_KEY")
-                .hasMessageContaining("SEED_DEMO_DATA");
+                .hasMessageContaining("SEED_DEMO_DATA")
+                .hasMessageContaining("RATE_LIMIT_ENABLED");
     }
 
     @Test
@@ -61,6 +63,14 @@ class ProductionConfigGuardTest {
                 .singleElement()
                 .asString()
                 .contains("JWT_SECRET");
+    }
+
+    @Test
+    void rateLimitingCannotBeSwitchedOffInProduction() {
+        ProductionConfigGuard guard = new ProductionConfigGuard(
+                STRONG, STRONG, "metrics-token-1234567", "db-password-123456", "storage-secret-1234", false, false);
+
+        assertThat(guard.problems()).singleElement().asString().contains("RATE_LIMIT_ENABLED");
     }
 
     @Test

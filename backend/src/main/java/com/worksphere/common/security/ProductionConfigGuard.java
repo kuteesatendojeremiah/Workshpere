@@ -29,6 +29,7 @@ public class ProductionConfigGuard {
     private final String databasePassword;
     private final String storageSecretKey;
     private final boolean seedDemoData;
+    private final boolean rateLimitEnabled;
 
     public ProductionConfigGuard(
             @Value("${app.jwt.secret}") String jwtSecret,
@@ -36,13 +37,15 @@ public class ProductionConfigGuard {
             @Value("${app.observability.metrics-token:}") String metricsToken,
             @Value("${spring.datasource.password:}") String databasePassword,
             @Value("${app.storage.secret-key:}") String storageSecretKey,
-            @Value("${app.seed.demo:false}") boolean seedDemoData) {
+            @Value("${app.seed.demo:false}") boolean seedDemoData,
+            @Value("${app.rate-limit.enabled:false}") boolean rateLimitEnabled) {
         this.jwtSecret = jwtSecret;
         this.webhookSecret = webhookSecret;
         this.metricsToken = metricsToken;
         this.databasePassword = databasePassword;
         this.storageSecretKey = storageSecretKey;
         this.seedDemoData = seedDemoData;
+        this.rateLimitEnabled = rateLimitEnabled;
     }
 
     @PostConstruct
@@ -73,6 +76,9 @@ public class ProductionConfigGuard {
         }
         if (seedDemoData) {
             problems.add("SEED_DEMO_DATA must be false: the demo account has a publicly documented password");
+        }
+        if (!rateLimitEnabled) {
+            problems.add("RATE_LIMIT_ENABLED must be true: without it there is no brute-force protection on sign-in");
         }
         return problems;
     }

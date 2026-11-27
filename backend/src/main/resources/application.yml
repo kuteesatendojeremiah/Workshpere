@@ -57,6 +57,10 @@ spring:
 app:
   # "production" switches on ProductionConfigGuard: the app refuses to start with development secrets.
   environment: ${APP_ENVIRONMENT:local}
+  # Rate limiting and login lockout (ADR-007). ON unless explicitly switched off; the production guard
+  # refuses to start with it off. Limits can be tuned with app.rate-limit.* (see RateLimitProperties).
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
   # Browser origins allowed to call the API / open the WebSocket (comma separated).
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

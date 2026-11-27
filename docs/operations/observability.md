@@ -60,6 +60,7 @@ Start it: put the token in `infra/observability/metrics-token` (same value as `M
 
 - `SPRING_PROFILES_ACTIVE=prod` (JSON logs).
 - `METRICS_TOKEN` set to a long random value; `/actuator/**` blocked at the reverse proxy from the internet.
-- `FORWARD_HEADERS_STRATEGY=framework` behind a proxy, so rate limits and logs use the real client address.
+- `FORWARD_HEADERS_STRATEGY=native` behind a proxy, so rate limits use the real client address. (`framework`
+  would leave every client looking like the proxy, and all anonymous users would share one rate-limit budget.)
 - Alert delivery (Alertmanager to email / chat / pager) is configured outside this repository; the rules
   here only define *when* to alert.
